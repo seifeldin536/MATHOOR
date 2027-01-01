@@ -41,7 +41,7 @@ dependencies:
   shared_preferences: ^2.5.6
   http: ^1.7.0
   adhan: ^2.0.0+1
-  flutter_local_notifications: ^23.2.0
+  flutter_local_notifications: ^22.3.3
   timezone: any
   google_fonts: ^9.0.0
   intl: ^0.20.3
