@@ -1,4 +1,6 @@
 import 'package:adhan/adhan.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../models/models.dart';
 
@@ -35,6 +37,38 @@ class DailyPrayerSchedule {
 class PrayerService {
   PrayerService._();
 
+  static const _zones = {
+    'cairo': 'Africa/Cairo',
+    'alexandria': 'Africa/Cairo',
+    'giza': 'Africa/Cairo',
+    'mansoura': 'Africa/Cairo',
+    'aswan': 'Africa/Cairo',
+    'makkah': 'Asia/Riyadh',
+    'madinah': 'Asia/Riyadh',
+    'riyadh': 'Asia/Riyadh',
+    'dubai': 'Asia/Dubai',
+    'amman': 'Asia/Amman',
+    'kuwait': 'Asia/Kuwait',
+    'doha': 'Asia/Qatar',
+    'casablanca': 'Africa/Casablanca',
+    'istanbul': 'Europe/Istanbul',
+  };
+
+  static bool _tzReady = false;
+
+  /// فرق توقيت المدينة في اللحظة دي، شامل التوقيت الصيفي.
+  static Duration offsetFor(PrayerCity city, DateTime instant) {
+    final zone = _zones[city.id];
+    if (zone == null) {
+      return Duration(minutes: (city.utcOffsetHours * 60).round());
+    }
+    if (!_tzReady) {
+      tzdata.initializeTimeZones();
+      _tzReady = true;
+    }
+    return tz.TZDateTime.from(instant, tz.getLocation(zone)).timeZoneOffset;
+  }
+
   static CalculationParameters _paramsFor(PrayerCalcMethod method) {
     final calc = switch (method) {
       PrayerCalcMethod.egyptian => CalculationMethod.egyptian,
@@ -58,7 +92,7 @@ class PrayerService {
     DateTime? now,
   }) {
     final currentUtc = (now ?? DateTime.now()).toUtc();
-    final offset = Duration(minutes: (city.utcOffsetHours * 60).round());
+    final offset = offsetFor(city, currentUtc);
     final cityNow = currentUtc.add(offset);
 
     final coordinates = Coordinates(city.latitude, city.longitude);
@@ -118,7 +152,7 @@ class PrayerService {
         coordinates,
         tomorrowComponents,
         params,
-        offset,
+        offsetFor(city, currentUtc.add(const Duration(days: 1))),
       );
       nextKey = 'fajr';
       nextLabel = 'الفجر';
@@ -146,6 +180,29 @@ class PrayerService {
       remaining: safeRemaining,
       city: city,
     );
+  }
+
+  /// مواقيت يوم بتوقيت UTC (لحظات مطلقة للإشعارات)، من غير الشروق.
+  static Map<String, DateTime> utcTimes({
+    required PrayerCity city,
+    required PrayerCalcMethod method,
+    required DateTime day,
+  }) {
+    final t = PrayerTimes.utcOffset(
+      Coordinates(city.latitude, city.longitude),
+      DateComponents(day.year, day.month, day.day),
+      _paramsFor(method),
+      Duration.zero,
+    );
+    DateTime utc(DateTime d) =>
+        DateTime.utc(d.year, d.month, d.day, d.hour, d.minute);
+    return {
+      'الفجر': utc(t.fajr),
+      'الظهر': utc(t.dhuhr),
+      'العصر': utc(t.asr),
+      'المغرب': utc(t.maghrib),
+      'العشاء': utc(t.isha),
+    };
   }
 
   static DateTime _asCityWallClock(DateTime dt) {

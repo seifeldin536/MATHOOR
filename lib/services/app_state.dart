@@ -33,6 +33,24 @@ class AppState extends ChangeNotifier {
 
   SharedPreferences? _prefs;
 
+  bool _adhanSound = true;
+  bool get adhanSound => _adhanSound;
+
+  Future<void> setAdhanSound(bool value) async {
+    _adhanSound = value;
+    notifyListeners();
+    await _prefs?.setBool('adhan_sound', value);
+  }
+
+  bool _adhanEnabled = false;
+  bool get adhanEnabled => _adhanEnabled;
+
+  Future<void> setAdhanEnabled(bool value) async {
+    _adhanEnabled = value;
+    notifyListeners();
+    await _prefs?.setBool('adhan_enabled', value);
+  }
+
   ThemeMode _themeMode = ThemeMode.system;
   bool _useDynamicColor = true;
   bool _useAmoled = true;
@@ -82,6 +100,9 @@ class AppState extends ChangeNotifier {
   }
 
   void _loadFromPrefs(SharedPreferences prefs) {
+    _adhanSound = prefs.getBool('adhan_sound') ?? true;
+    _adhanEnabled = prefs.getBool('adhan_enabled') ?? false;
+
     final modeIndex = prefs.getInt(_kThemeMode);
     if (modeIndex != null &&
         modeIndex >= 0 &&

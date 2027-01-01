@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'screens/quran_screen.dart';
 import 'screens/surah_reader_screen.dart';
 import 'screens/tasbih_screen.dart';
+import 'services/adhan_notifications.dart';
 import 'services/app_state.dart';
 import 'services/quran_service.dart';
 import 'theme/app_theme.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   final appState = AppState();
   await appState.init();
   runApp(NoorApp(appState: appState));
+  AdhanNotifications.attach(appState);
 }
 
 class NoorApp extends StatelessWidget {
@@ -50,6 +52,7 @@ class NoorApp extends StatelessWidget {
                 dynamicScheme: useDynamic ? darkDynamic : null,
                 useAmoled: appState.useAmoled,
               ),
+              scrollBehavior: const SmoothScrollBehavior(),
               home: MainShell(appState: appState),
             );
           },
@@ -70,7 +73,13 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
-  bool _isNavCompact = false;
+  final _navCompact = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _navCompact.dispose();
+    super.dispose();
+  }
 
   static const _navItems = <({IconData icon, IconData selectedIcon, String label})>[
     (icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'الرئيسية'),
@@ -83,8 +92,8 @@ class _MainShellState extends State<MainShell> {
   void _selectTab(int index) {
     setState(() {
       _currentIndex = index;
-      _isNavCompact = false;
     });
+    _navCompact.value = false;
   }
 
   Future<void> _openLastRead() async {
@@ -114,16 +123,12 @@ class _MainShellState extends State<MainShell> {
     if (notification.metrics.axis != Axis.vertical) return false;
 
     if (notification.metrics.pixels <= 16) {
-      if (_isNavCompact) setState(() => _isNavCompact = false);
-      return false;
-    }
-
-    if (notification is UserScrollNotification) {
-      if (notification.direction == ScrollDirection.reverse && !_isNavCompact) {
-        setState(() => _isNavCompact = true);
-      } else if (notification.direction == ScrollDirection.forward &&
-          _isNavCompact) {
-        setState(() => _isNavCompact = false);
+      _navCompact.value = false;
+    } else if (notification is UserScrollNotification) {
+      if (notification.direction == ScrollDirection.reverse) {
+        _navCompact.value = true;
+      } else if (notification.direction == ScrollDirection.forward) {
+        _navCompact.value = false;
       }
     }
     return false;
@@ -152,12 +157,30 @@ class _MainShellState extends State<MainShell> {
           children: screens,
         ),
       ),
-      bottomNavigationBar: FloatingMorphNavBar(
-        selectedIndex: _currentIndex,
-        onSelected: _selectTab,
-        compact: _isNavCompact,
-        items: _navItems,
+      bottomNavigationBar: ValueListenableBuilder<bool>(
+        valueListenable: _navCompact,
+        builder: (context, compact, _) => FloatingMorphNavBar(
+          selectedIndex: _currentIndex,
+          onSelected: _selectTab,
+          compact: compact,
+          items: _navItems,
+        ),
       ),
     );
   }
+}
+
+class SmoothScrollBehavior extends MaterialScrollBehavior {
+  const SmoothScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/cities_data.dart';
 import '../models/models.dart';
+import '../services/adhan_notifications.dart';
 import '../services/app_state.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -100,6 +101,38 @@ class SettingsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
+              Card(
+                child: SwitchListTile(
+                  secondary: const Icon(Icons.notifications_active_rounded),
+                  title: const Text('إشعارات الأذان'),
+                  subtitle: const Text('تنبيه عند دخول وقت كل صلاة'),
+                  value: appState.adhanEnabled,
+                  onChanged: (value) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    if (value && !await AdhanNotifications.requestPermissions()) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('فعّل إذن الإشعارات من إعدادات الهاتف'),
+                        ),
+                      );
+                      return;
+                    }
+                    await appState.setAdhanEnabled(value);
+                  },
+                ),
+              ),
+              Card(
+                child: SwitchListTile(
+                  secondary: const Icon(Icons.volume_up_rounded),
+                  title: const Text('صوت الأذان'),
+                  subtitle: const Text('لو مقفول يوصلك الإشعار صامت'),
+                  value: appState.adhanSound,
+                  onChanged: appState.adhanEnabled
+                      ? appState.setAdhanSound
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 8, bottom: 8),
                 child: Text(
