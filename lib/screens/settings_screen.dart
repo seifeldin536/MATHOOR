@@ -123,6 +123,16 @@ class SettingsScreen extends StatelessWidget {
                       onChanged: appState.setUseDynamicColor,
                     ),
                     const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.contrast_rounded),
+                      title: const Text('وضع AMOLED الأسود الحقيقي'),
+                      subtitle: const Text(
+                        'خلفية سوداء نقية (#000000) في الوضع الداكن مع ألوان Material You',
+                      ),
+                      value: appState.useAmoled,
+                      onChanged: appState.setUseAmoled,
+                    ),
+                    const Divider(height: 1),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(

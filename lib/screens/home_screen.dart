@@ -7,6 +7,7 @@ import '../data/duas_data.dart';
 import '../services/app_state.dart';
 import '../services/prayer_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/expressive_widgets.dart';
 import '../widgets/prayer_countdown_card.dart';
 import 'prayer_times_screen.dart';
 import 'settings_screen.dart';
@@ -117,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
           sliver: SliverList.list(
             children: [
               PrayerCountdownCard(
@@ -131,60 +132,65 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const SizedBox(height: 14),
-              // Continue reading Quran card
-              Card(
-                color: scheme.secondaryContainer,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: widget.onOpenLastRead,
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
+              // Continue reading Quran card with expressive shape & press feedback
+              ExpressivePressable(
+                onTap: widget.onOpenLastRead,
+                child: Card(
+                  color: scheme.secondaryContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: widget.onOpenLastRead,
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        children: [
+                          ScallopedBadge(
+                            size: 50,
+                            lobes: 8,
+                            depth: 0.1,
                             color: scheme.secondary,
-                            borderRadius: BorderRadius.circular(16),
+                            child: Icon(
+                              Icons.menu_book_rounded,
+                              color: scheme.onSecondary,
+                              size: 24,
+                            ),
                           ),
-                          child: Icon(
-                            Icons.menu_book_rounded,
-                            color: scheme.onSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                bookmark != null
-                                    ? 'متابعة القراءة'
-                                    : 'ابدأ وردك القرآني',
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: scheme.onSecondaryContainer
-                                      .withValues(alpha: 0.8),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  bookmark != null
+                                      ? 'متابعة القراءة'
+                                      : 'ابدأ وردك القرآني',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: scheme.onSecondaryContainer
+                                        .withValues(alpha: 0.8),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                bookmark != null
-                                    ? '${bookmark.surahName} • آية ${bookmark.ayahNumber}'
-                                    : 'القرآن الكريم كاملًا (114 سورة بدون إنترنت)',
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: scheme.onSecondaryContainer,
-                                  fontWeight: FontWeight.w700,
+                                Text(
+                                  bookmark != null
+                                      ? '${bookmark.surahName} • آية ${bookmark.ayahNumber}'
+                                      : 'المصحف الشريف كاملًا (114 سورة بدون إنترنت)',
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: scheme.onSecondaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 16,
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ],
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
+                            color: scheme.onSecondaryContainer,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -258,44 +264,51 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 10),
               Card(
                 color: scheme.surfaceContainerLow,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.format_quote_rounded,
-                            color: scheme.primary,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            dailyDua.title,
-                            style: textTheme.titleSmall?.copyWith(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: IslamicPatternBackdrop(
+                  color: scheme.primary.withValues(alpha: 0.06),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.format_quote_rounded,
                               color: scheme.primary,
-                              fontWeight: FontWeight.w700,
                             ),
+                            const SizedBox(width: 6),
+                            Text(
+                              dailyDua.title,
+                              style: textTheme.titleSmall?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          dailyDua.text,
+                          style: AppTheme.quranTextStyle(
+                            context,
+                            fontSize: 21,
+                            height: 1.9,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        dailyDua.text,
-                        style: AppTheme.quranTextStyle(
-                          context,
-                          fontSize: 21,
-                          height: 1.9,
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        dailyDua.source,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                        const SizedBox(height: 10),
+                        Text(
+                          dailyDua.source,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -327,33 +340,40 @@ class _QuickTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Card(
-      color: color,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: onColor, size: 28),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: textTheme.titleSmall?.copyWith(
-                  color: onColor,
-                  fontWeight: FontWeight.w700,
+    return ExpressivePressable(
+      onTap: onTap,
+      pressedScale: 0.94,
+      child: Card(
+        color: color,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: onColor, size: 28),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: onColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: textTheme.bodySmall?.copyWith(
-                  color: onColor.withValues(alpha: 0.78),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: onColor.withValues(alpha: 0.78),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

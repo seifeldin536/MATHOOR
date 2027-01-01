@@ -16,6 +16,7 @@ class AppState extends ChangeNotifier {
 
   static const _kThemeMode = 'theme_mode';
   static const _kUseDynamicColor = 'use_dynamic_color';
+  static const _kUseAmoled = 'use_amoled';
   static const _kQuranFontSize = 'quran_font_size';
   static const _kCityId = 'city_id';
   static const _kCalcMethod = 'calc_method';
@@ -34,6 +35,7 @@ class AppState extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   bool _useDynamicColor = true;
+  bool _useAmoled = true;
   double _quranFontSize = 26;
   PrayerCity _selectedCity = kPresetCities.first;
   PrayerCalcMethod _calcMethod = PrayerCalcMethod.egyptian;
@@ -49,6 +51,7 @@ class AppState extends ChangeNotifier {
   bool get initialized => _initialized;
   ThemeMode get themeMode => _themeMode;
   bool get useDynamicColor => _useDynamicColor;
+  bool get useAmoled => _useAmoled;
   double get quranFontSize => _quranFontSize;
   PrayerCity get selectedCity => _selectedCity;
   PrayerCalcMethod get calcMethod => _calcMethod;
@@ -87,6 +90,7 @@ class AppState extends ChangeNotifier {
     }
 
     _useDynamicColor = prefs.getBool(_kUseDynamicColor) ?? true;
+    _useAmoled = prefs.getBool(_kUseAmoled) ?? true;
     _quranFontSize = (prefs.getDouble(_kQuranFontSize) ?? 26).clamp(18, 40);
 
     final cityId = prefs.getString(_kCityId);
@@ -147,6 +151,12 @@ class AppState extends ChangeNotifier {
     _useDynamicColor = value;
     notifyListeners();
     await _prefs?.setBool(_kUseDynamicColor, value);
+  }
+
+  Future<void> setUseAmoled(bool value) async {
+    _useAmoled = value;
+    notifyListeners();
+    await _prefs?.setBool(_kUseAmoled, value);
   }
 
   Future<void> setQuranFontSize(double size) async {

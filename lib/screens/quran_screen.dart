@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../services/app_state.dart';
 import '../services/quran_service.dart';
+import '../widgets/expressive_widgets.dart';
 import 'surah_reader_screen.dart';
 
 class QuranScreen extends StatefulWidget {
@@ -63,8 +64,11 @@ class _QuranScreenState extends State<QuranScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline_rounded,
-                      size: 48, color: scheme.error),
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 48,
+                    color: scheme.error,
+                  ),
                   const SizedBox(height: 12),
                   const Text('تعذر تحميل بيانات القرآن الكريم'),
                 ],
@@ -105,39 +109,61 @@ class _QuranScreenState extends State<QuranScreen> {
               sliver: SliverList.list(
                 children: [
                   if (bookmark != null) ...[
-                    Card(
-                      color: scheme.primaryContainer,
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () {
-                          final surah = allSurahs.firstWhere(
-                            (s) => s.number == bookmark.surahNumber,
-                            orElse: () => allSurahs.first,
-                          );
-                          _openSurah(surah, initialAyah: bookmark.ayahNumber);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 14,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.bookmark_rounded,
-                                  color: scheme.onPrimaryContainer),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'آخر موضع قراءة: ${bookmark.surahName} — آية ${bookmark.ayahNumber}',
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: scheme.onPrimaryContainer,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                    ExpressivePressable(
+                      onTap: () {
+                        final surah = allSurahs.firstWhere(
+                          (s) => s.number == bookmark.surahNumber,
+                          orElse: () => allSurahs.first,
+                        );
+                        _openSurah(surah, initialAyah: bookmark.ayahNumber);
+                      },
+                      child: Card(
+                        color: scheme.primaryContainer,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: IslamicPatternBackdrop(
+                          color: scheme.onPrimaryContainer
+                              .withValues(alpha: 0.08),
+                          child: InkWell(
+                            onTap: () {
+                              final surah = allSurahs.firstWhere(
+                                (s) => s.number == bookmark.surahNumber,
+                                orElse: () => allSurahs.first,
+                              );
+                              _openSurah(surah,
+                                  initialAyah: bookmark.ayahNumber);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
                               ),
-                              Icon(Icons.arrow_forward_ios_rounded,
-                                  size: 15, color: scheme.onPrimaryContainer),
-                            ],
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.bookmark_rounded,
+                                    color: scheme.onPrimaryContainer,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      'آخر موضع قراءة: ${bookmark.surahName} — آية ${bookmark.ayahNumber}',
+                                      style: textTheme.titleSmall?.copyWith(
+                                        color: scheme.onPrimaryContainer,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 15,
+                                    color: scheme.onPrimaryContainer,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -193,65 +219,68 @@ class _QuranScreenState extends State<QuranScreen> {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
                 sliver: SliverList.separated(
                   itemCount: filtered.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final surah = filtered[index];
                     final isBookmarked = bookmark?.surahNumber == surah.number;
-                    return Card(
-                      color: isBookmarked
-                          ? scheme.secondaryContainer.withValues(alpha: 0.45)
-                          : scheme.surfaceContainerLow,
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        onTap: () => _openSurah(surah),
-                        leading: Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
+                    return ExpressivePressable(
+                      onTap: () => _openSurah(surah),
+                      pressedScale: 0.975,
+                      child: Card(
+                        color: isBookmarked
+                            ? scheme.secondaryContainer.withValues(alpha: 0.48)
+                            : scheme.surfaceContainerLow,
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
+                          onTap: () => _openSurah(surah),
+                          leading: ScallopedBadge(
+                            size: 46,
+                            lobes: 8,
+                            depth: 0.1,
                             color: isBookmarked
                                 ? scheme.primary
                                 : scheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            '${surah.number}',
-                            style: textTheme.labelLarge?.copyWith(
-                              color: isBookmarked
-                                  ? scheme.onPrimary
-                                  : scheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w800,
+                            child: Text(
+                              '${surah.number}',
+                              style: textTheme.labelLarge?.copyWith(
+                                color: isBookmarked
+                                    ? scheme.onPrimary
+                                    : scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                        ),
-                        title: Text(
-                          surah.name,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                          title: Text(
+                            surah.name,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        subtitle: Text(
-                          '${surah.revelationLabel} • ${surah.numberOfAyahs} آية • الجزء ${surah.juz}',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                          subtitle: Text(
+                            '${surah.revelationLabel} • ${surah.numberOfAyahs} آية • الجزء ${surah.juz}',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                        trailing: isBookmarked
-                            ? Icon(Icons.bookmark_rounded,
-                                color: scheme.primary)
-                            : Text(
-                                surah.englishName,
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
+                          trailing: isBookmarked
+                              ? Icon(
+                                  Icons.bookmark_rounded,
+                                  color: scheme.primary,
+                                )
+                              : Text(
+                                  surah.englishName,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
+                        ),
                       ),
                     );
                   },

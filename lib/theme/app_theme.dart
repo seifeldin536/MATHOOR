@@ -10,12 +10,28 @@ class AppTheme {
   static ThemeData buildTheme({
     required Brightness brightness,
     ColorScheme? dynamicScheme,
+    bool useAmoled = false,
   }) {
-    final colorScheme = dynamicScheme ??
+    final baseScheme = dynamicScheme ??
         ColorScheme.fromSeed(
           seedColor: fallbackSeed,
           brightness: brightness,
         );
+
+    final isAmoledDark = brightness == Brightness.dark && useAmoled;
+
+    // Pure OLED black surfaces while keeping Material You dynamic accents vivid.
+    final colorScheme = isAmoledDark
+        ? baseScheme.copyWith(
+            surface: const Color(0xFF000000),
+            surfaceContainerLowest: const Color(0xFF000000),
+            surfaceContainerLow: const Color(0xFF0A0C0B),
+            surfaceContainer: const Color(0xFF101312),
+            surfaceContainerHigh: const Color(0xFF171B19),
+            surfaceContainerHighest: const Color(0xFF202523),
+            outlineVariant: baseScheme.outlineVariant.withValues(alpha: 0.45),
+          )
+        : baseScheme;
 
     final baseText = brightness == Brightness.dark
         ? Typography.material2021().white
@@ -31,13 +47,15 @@ class AppTheme {
       colorScheme: colorScheme,
       brightness: brightness,
       textTheme: cairoTextTheme,
-      scaffoldBackgroundColor: colorScheme.surface,
+      scaffoldBackgroundColor:
+          isAmoledDark ? const Color(0xFF000000) : colorScheme.surface,
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
+        backgroundColor:
+            isAmoledDark ? const Color(0xFF000000) : colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: isAmoledDark ? 0 : 1,
         centerTitle: false,
         titleTextStyle: cairoTextTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
@@ -48,35 +66,26 @@ class AppTheme {
         elevation: 0,
         color: colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(28),
+          side: isAmoledDark
+              ? BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                  width: 0.8,
+                )
+              : BorderSide.none,
         ),
         margin: EdgeInsets.zero,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: colorScheme.surfaceContainer,
-        indicatorColor: colorScheme.secondaryContainer,
-        elevation: 0,
-        height: 76,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
-          return cairoTextTheme.labelMedium?.copyWith(
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected
-                ? colorScheme.onSurface
-                : colorScheme.onSurfaceVariant,
-          );
-        }),
-      ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
         ),
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(22),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: cairoTextTheme.labelLarge?.copyWith(
@@ -89,14 +98,29 @@ class AppTheme {
         fillColor: colorScheme.surfaceContainerHigh,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: BorderSide.none,
+          borderSide: isAmoledDark
+              ? BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                )
+              : BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: isAmoledDark
+              ? BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                )
+              : BorderSide.none,
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: isAmoledDark
+            ? colorScheme.surfaceContainerHighest
+            : colorScheme.inverseSurface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     );
@@ -108,13 +132,16 @@ class AppTheme {
     double fontSize = 26,
     Color? color,
     double height = 2.05,
+    FontWeight fontWeight = FontWeight.w400,
+    Color? backgroundColor,
   }) {
     final scheme = Theme.of(context).colorScheme;
     return GoogleFonts.amiri(
       fontSize: fontSize,
       height: height,
-      fontWeight: FontWeight.w400,
+      fontWeight: fontWeight,
       color: color ?? scheme.onSurface,
+      backgroundColor: backgroundColor,
     );
   }
 }

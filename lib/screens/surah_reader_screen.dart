@@ -1,9 +1,12 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
 import '../services/app_state.dart';
+import '../services/quran_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/expressive_widgets.dart';
 
 class SurahReaderScreen extends StatefulWidget {
   const SurahReaderScreen({
@@ -23,10 +26,13 @@ class SurahReaderScreen extends StatefulWidget {
 
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
   final ScrollController _scrollController = ScrollController();
+  final List<TapGestureRecognizer> _recognizers = [];
+  late final List<({int page, int juz, List<Ayah> ayahs})> _mushafPages;
 
   @override
   void initState() {
     super.initState();
+    _mushafPages = _groupAyahsByPage(widget.surah.ayahs);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.appState.saveBookmark(
         surahNumber: widget.surah.number,
@@ -36,8 +42,36 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     });
   }
 
+  List<({int page, int juz, List<Ayah> ayahs})> _groupAyahsByPage(
+    List<Ayah> ayahs,
+  ) {
+    final grouped = <int, List<Ayah>>{};
+    for (final ayah in ayahs) {
+      grouped.putIfAbsent(ayah.page, () => []).add(ayah);
+    }
+    final pages = grouped.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return pages
+        .map(
+          (e) => (
+            page: e.key,
+            juz: e.value.first.juz,
+            ayahs: e.value,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  void _clearRecognizers() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+  }
+
   @override
   void dispose() {
+    _clearRecognizers();
     _scrollController.dispose();
     super.dispose();
   }
@@ -58,7 +92,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'حجم خط القرآن (${size.round()})',
+                    'حجم خط المصحف (${size.round()})',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -113,7 +147,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 Text(
                   ayah.text,
                   style: AppTheme.quranTextStyle(context, fontSize: 21),
-                  maxLines: 4,
+                  maxLines: 5,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 16),
@@ -121,7 +155,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   leading: const Icon(Icons.bookmark_add_rounded),
                   title: const Text('حفظ كآخر موضع قراءة'),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   onTap: () async {
                     final messenger = ScaffoldMessenger.of(this.context);
@@ -144,7 +178,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   leading: const Icon(Icons.copy_rounded),
                   title: const Text('نسخ نص الآية'),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   onTap: () {
                     final messenger = ScaffoldMessenger.of(this.context);
@@ -168,6 +202,20 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     );
   }
 
+  Future<void> _openAdjacentSurah(int targetNumber) async {
+    if (targetNumber < 1 || targetNumber > 114) return;
+    final nextSurah = await QuranService.getSurahByNumber(targetNumber);
+    if (!mounted || nextSurah == null) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => SurahReaderScreen(
+          surah: nextSurah,
+          appState: widget.appState,
+        ),
+      ),
+    );
+  }
+
   String _toArabicDigits(int value) {
     const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     return value
@@ -177,14 +225,76 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         .join();
   }
 
+  TextSpan _buildPageSpan({
+    required BuildContext context,
+    required List<Ayah> ayahs,
+    required double fontSize,
+    required QuranBookmark? bookmark,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final children = <InlineSpan>[];
+
+    for (final ayah in ayahs) {
+      final isMarked = bookmark?.surahNumber == widget.surah.number &&
+          bookmark?.ayahNumber == ayah.numberInSurah;
+      final recognizer = TapGestureRecognizer()
+        ..onTap = () => _showAyahActions(ayah);
+      _recognizers.add(recognizer);
+
+      children.add(
+        TextSpan(
+          text: '${ayah.text} ',
+          recognizer: recognizer,
+          style: AppTheme.quranTextStyle(
+            context,
+            fontSize: fontSize,
+            height: 2.15,
+            backgroundColor: isMarked
+                ? scheme.primaryContainer.withValues(alpha: 0.72)
+                : null,
+            color: isMarked ? scheme.onPrimaryContainer : scheme.onSurface,
+          ),
+        ),
+      );
+      children.add(
+        TextSpan(
+          text: '﴿${_toArabicDigits(ayah.numberInSurah)}﴾ ',
+          recognizer: recognizer,
+          style: AppTheme.quranTextStyle(
+            context,
+            fontSize: fontSize * 0.84,
+            height: 2.15,
+            fontWeight: FontWeight.w700,
+            color: scheme.primary,
+          ),
+        ),
+      );
+    }
+
+    return TextSpan(children: children);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isAmoled = isDark && widget.appState.useAmoled;
+
+    // Harmonized subtle Mushaf page surface
+    final mushafPageColor = isAmoled
+        ? const Color(0xFF070908)
+        : isDark
+            ? scheme.surfaceContainerLow
+            : Color.alphaBlend(
+                scheme.primaryContainer.withValues(alpha: 0.16),
+                const Color(0xFFFDFBF6),
+              );
 
     return ListenableBuilder(
       listenable: widget.appState,
       builder: (context, _) {
+        _clearRecognizers();
         final fontSize = widget.appState.quranFontSize;
         final bookmark = widget.appState.lastRead;
 
@@ -213,111 +323,207 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
           body: ListView(
             controller: _scrollController,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      widget.surah.name,
-                      style: AppTheme.quranTextStyle(
-                        context,
-                        fontSize: 28,
-                        height: 1.5,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
-                    if (widget.surah.hasSeparateBasmala) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-                        textAlign: TextAlign.center,
-                        style: AppTheme.quranTextStyle(
-                          context,
-                          fontSize: fontSize.clamp(22, 30),
-                          height: 1.7,
-                          color: scheme.onPrimaryContainer,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
-                  'اضغط على أي آية لحفظ علامة القراءة أو نسخها',
+                  'اضغط على أي آية داخل السطر لحفظ علامة القراءة أو نسخها',
                   textAlign: TextAlign.center,
-                  style: textTheme.labelMedium?.copyWith(
+                  style: textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              ...widget.surah.ayahs.map((ayah) {
-                final isMarked = bookmark?.surahNumber == widget.surah.number &&
-                    bookmark?.ayahNumber == ayah.numberInSurah;
+              // Render each physical Mushaf page with continuous justified flowing lines
+              ...List.generate(_mushafPages.length, (pageIndex) {
+                final pageData = _mushafPages[pageIndex];
+                final isFirstPage = pageIndex == 0;
+
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Material(
-                    color: isMarked
-                        ? scheme.secondaryContainer.withValues(alpha: 0.55)
-                        : scheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(20),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => _showAyahActions(ayah),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 14,
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: mushafPageColor,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: scheme.primary.withValues(alpha: 0.35),
+                        width: 1.4,
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: scheme.primary.withValues(alpha: 0.18),
+                          width: 1.0,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              '${ayah.text}  ﴿${_toArabicDigits(ayah.numberInSurah)}﴾',
-                              textAlign: TextAlign.justify,
-                              style: AppTheme.quranTextStyle(
-                                context,
-                                fontSize: fontSize,
-                                height: 2.05,
-                              ),
-                            ),
-                            if (isMarked) ...[
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.bookmark_rounded,
-                                    size: 16,
-                                    color: scheme.primary,
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Page top metadata header (just like a real Mushaf)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer
+                                      .withValues(alpha: 0.55),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  'الجزء ${_toArabicDigits(pageData.juz)}',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'آخر موضع قراءة محفوظ',
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: scheme.primary,
-                                      fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                widget.surah.name,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (isFirstPage) ...[
+                            const SizedBox(height: 12),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: IslamicPatternBackdrop(
+                                color: scheme.onPrimaryContainer
+                                    .withValues(alpha: 0.1),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: scheme.primaryContainer
+                                        .withValues(alpha: isAmoled ? 0.65 : 0.9),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: scheme.primary
+                                          .withValues(alpha: 0.25),
                                     ),
                                   ),
-                                ],
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        widget.surah.name,
+                                        textAlign: TextAlign.center,
+                                        style: AppTheme.quranTextStyle(
+                                          context,
+                                          fontSize: 27,
+                                          height: 1.45,
+                                          fontWeight: FontWeight.w700,
+                                          color: scheme.onPrimaryContainer,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${widget.surah.revelationLabel} • ${_toArabicDigits(widget.surah.numberOfAyahs)} آية',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: scheme.onPrimaryContainer
+                                              .withValues(alpha: 0.78),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (widget.surah.hasSeparateBasmala) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+                                textAlign: TextAlign.center,
+                                style: AppTheme.quranTextStyle(
+                                  context,
+                                  fontSize: fontSize.clamp(22, 30),
+                                  height: 1.65,
+                                  color: scheme.primary,
+                                ),
                               ),
                             ],
                           ],
-                        ),
+                          const SizedBox(height: 12),
+                          // Continuous flowing justified Mushaf text block
+                          RichText(
+                            textAlign: TextAlign.justify,
+                            textDirection: TextDirection.rtl,
+                            text: _buildPageSpan(
+                              context: context,
+                              ayahs: pageData.ayahs,
+                              fontSize: fontSize,
+                              bookmark: bookmark,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          // Mushaf page footer number inside subtle scalloped badge
+                          Center(
+                            child: ScallopedBadge(
+                              size: 38,
+                              color: scheme.primaryContainer
+                                  .withValues(alpha: 0.6),
+                              lobes: 8,
+                              depth: 0.09,
+                              child: Text(
+                                _toArabicDigits(pageData.page),
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: scheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 );
               }),
+              // Next / Previous Surah expressive controls
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  if (widget.surah.number > 1)
+                    Expanded(
+                      child: ExpressivePressable(
+                        onTap: () => _openAdjacentSurah(widget.surah.number - 1),
+                        child: FilledButton.tonalIcon(
+                          onPressed: () =>
+                              _openAdjacentSurah(widget.surah.number - 1),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          label: const Text('السورة السابقة'),
+                        ),
+                      ),
+                    ),
+                  if (widget.surah.number > 1 && widget.surah.number < 114)
+                    const SizedBox(width: 12),
+                  if (widget.surah.number < 114)
+                    Expanded(
+                      child: ExpressivePressable(
+                        onTap: () => _openAdjacentSurah(widget.surah.number + 1),
+                        child: FilledButton.icon(
+                          onPressed: () =>
+                              _openAdjacentSurah(widget.surah.number + 1),
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                          label: const Text('السورة التالية'),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         );
