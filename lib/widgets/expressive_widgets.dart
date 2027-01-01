@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,46 +266,61 @@ class FloatingMorphNavBar extends StatelessWidget {
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
           height: compact ? 56 : 70,
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 10,
-            vertical: compact ? 6 : 8,
-          ),
           decoration: BoxDecoration(
-            color: isDark
-                ? scheme.surfaceContainerHigh.withValues(alpha: 0.96)
-                : scheme.surfaceContainerHighest.withValues(alpha: 0.95),
             borderRadius: BorderRadius.circular(compact ? 28 : 36),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: isDark ? 0.5 : 0.4),
-              width: 1,
-            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
                 blurRadius: compact ? 14 : 24,
                 offset: Offset(0, compact ? 4 : 8),
+                // الظل برا بس، عشان ميغمقش الزجاج
+                blurStyle: BlurStyle.outer,
               ),
             ],
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (index) {
-              final item = items[index];
-              final isSelected = index == selectedIndex;
-              return Expanded(
-                child: _NavPillItem(
-                  icon: isSelected ? item.selectedIcon : item.icon,
-                  label: item.label,
-                  selected: isSelected,
-                  compact: compact,
-                  textTheme: textTheme,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onSelected(index);
-                  },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(compact ? 28 : 36),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 8 : 10,
+                  vertical: compact ? 6 : 8,
                 ),
-              );
-            }),
+                decoration: BoxDecoration(
+                  color: (isDark
+                          ? scheme.surfaceContainerHigh
+                          : scheme.surfaceContainerHighest)
+                      .withValues(alpha: 0.62),
+                  borderRadius: BorderRadius.circular(compact ? 28 : 36),
+                  border: Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: List.generate(items.length, (index) {
+                    final item = items[index];
+                    final isSelected = index == selectedIndex;
+                    return Expanded(
+                      child: _NavPillItem(
+                        icon: isSelected ? item.selectedIcon : item.icon,
+                        label: item.label,
+                        selected: isSelected,
+                        compact: compact,
+                        textTheme: textTheme,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onSelected(index);
+                        },
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
           ),
         ),
       ),
