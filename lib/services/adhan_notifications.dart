@@ -1,4 +1,3 @@
-import 'package:adhan/adhan.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -12,7 +11,6 @@ class AdhanNotifications {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static Future<void>? _ready;
   static Future<void> _queue = Future.value();
-  static AppLifecycleListener? _lifecycle;
 
   static AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -40,7 +38,8 @@ class AdhanNotifications {
       last = key();
       _reschedule(state);
     });
-    _lifecycle = AppLifecycleListener(onResume: () => _reschedule(state));
+    // بيسجّل نفسه مع Flutter، فمش محتاجين نحتفظ بيه
+    AppLifecycleListener(onResume: () => _reschedule(state));
     _reschedule(state);
   }
 
