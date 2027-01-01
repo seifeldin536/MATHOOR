@@ -245,7 +245,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Center(
                 child: Text(
-                  'نور المسلم • الإصدار 1.0.0\nمبني بتصميم Material You 3',
+                  'مأثور (MATHOOR) • الإصدار 1.0.0\nمبني بتصميم Material You 3',
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,

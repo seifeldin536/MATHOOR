@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(NoorApp(appState: state));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('نور المسلم'), findsWidgets);
+    expect(find.text('مأثور'), findsWidgets);
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('القرآن'), findsOneWidget);
     expect(find.text('الأذكار'), findsOneWidget);

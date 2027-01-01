@@ -32,7 +32,7 @@ class NoorApp extends StatelessWidget {
           builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
             final useDynamic = appState.useDynamicColor;
             return MaterialApp(
-              title: 'نور المسلم',
+              title: 'مأثور',
               debugShowCheckedModeBanner: false,
               locale: const Locale('ar'),
               supportedLocales: const [Locale('ar')],
