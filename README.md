@@ -22,8 +22,8 @@
   - دعم الألوان الديناميكية مع لون زمردي احتياطي أنيق (`#1B6B52`).
   - أوضاع العرض: تلقائي / فاتح / داكن.
 
-## بناء ملف APK تلقائيًا عبر GitHub Actions
+## تحميل التطبيق مباشرة (APK)
 
-يتضمن المشروع ملف `.github/workflows/build-apk.yml` جاهزًا لبناء التطبيق عند أي `push` إلى الفرع الرئيسي (`main`) أو تشغيله يدويًا من تبويب **Actions**.
+يتضمن المشروع ملف `.github/workflows/build-apk.yml` جاهزًا لبناء التطبيق تلقائيًا عند أي `push` إلى `main` ونشره كملف **`MATHOOR.apk`** مباشر (بدون `.zip`) في صفحة **Releases**:
 
-بعد اكتمال البناء، ستجد ملف **`app-release.apk`** جاهزًا للتحميل من قسم **Artifacts** باسم `mathoor-apk`.
+- [أحدث نسخة على GitHub Releases](https://github.com/seifeldin536/MATHOOR/releases/latest)
