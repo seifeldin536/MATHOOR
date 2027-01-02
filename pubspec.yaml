@@ -72,6 +72,9 @@ flutter:
   assets:
     - assets/data/quran_uthmani.json
 
+  shaders:
+    - shaders/progressive_blur.frag
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
