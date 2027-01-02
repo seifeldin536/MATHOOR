@@ -24,12 +24,12 @@ class GlassNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    const expandedHeight = 78.0;
-    const compactWidth = 132.0;
-    const compactHeight = 58.0;
+    const expandedHeight = 64.0;
+    const compactWidth = 116.0;
+    const compactHeight = 48.0;
 
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      minimum: const EdgeInsets.fromLTRB(32, 0, 32, 10),
       child: SizedBox(
         height: expandedHeight,
         child: LayoutBuilder(
@@ -136,7 +136,7 @@ class _NavItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+            margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
             decoration: BoxDecoration(
               color: selected
                   ? scheme.onSurface.withValues(alpha: 0.12)
@@ -149,15 +149,15 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(
                   selected ? item.selectedIcon : item.icon,
-                  size: 25,
+                  size: 22,
                   color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 1),
                 AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 200),
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-                    fontSize: 10.5,
+                    fontSize: 10,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                   child: Text(item.label, maxLines: 1, overflow: TextOverflow.fade),
@@ -194,7 +194,7 @@ class _CompactItem extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: foreground, size: 23),
+            Icon(icon, color: foreground, size: 20),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

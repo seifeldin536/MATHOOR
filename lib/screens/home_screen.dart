@@ -76,8 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return CustomScrollView(
       slivers: [
         GlassSliverAppBar(
-          expandedHeight: 132,
+          expandedHeight: 104,
           title: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(

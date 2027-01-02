@@ -2,29 +2,52 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
-/// خلفية زجاج مغبّش للبار العلوي: المحتوى بيعدي من وراها.
+/// تغبيش متدرّج للبار العلوي: بيدوب في المحتوى من غير خط.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.surface.withValues(alpha: 0.55),
-            border: Border(
-              bottom: BorderSide(
-                color: scheme.onSurface.withValues(alpha: 0.10),
-                width: 0.8,
+    final color = Theme.of(context).colorScheme.surface;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // طبقات فوق بعض: التغبيش بيزيد كل ما نطلع لفوق
+        for (final (part, sigma) in const [
+          (1.0, 1.5),
+          (0.88, 3.0),
+          (0.74, 5.0),
+          (0.6, 8.0),
+          (0.45, 10.0),
+        ])
+          Align(
+            alignment: Alignment.topCenter,
+            child: FractionallySizedBox(
+              widthFactor: 1,
+              heightFactor: part,
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
           ),
-          child: const SizedBox.expand(),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                color.withValues(alpha: 0.85),
+                color.withValues(alpha: 0.65),
+                color.withValues(alpha: 0),
+              ],
+              stops: const [0, 0.65, 1],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -35,7 +58,7 @@ class GlassSliverAppBar extends StatelessWidget {
     super.key,
     required this.title,
     this.actions,
-    this.expandedHeight = 112,
+    this.expandedHeight = 96,
   });
 
   final Widget title;

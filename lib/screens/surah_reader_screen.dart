@@ -517,18 +517,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             scrolledUnderElevation: 0,
             flexibleSpace: const GlassBackground(),
             centerTitle: true,
-            // العنوان في كبسولة عائمة
-            title: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainer.withValues(alpha: 0.75),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: scheme.onSurface.withValues(alpha: 0.14),
-                  width: 0.8,
-                ),
-              ),
-              child: Column(
+            title: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(widget.surah.name),
@@ -539,7 +528,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   ),
                 ),
               ],
-            ),
             ),
             actions: [
               IconButton(
