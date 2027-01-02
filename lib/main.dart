@@ -159,11 +159,19 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: ValueListenableBuilder<bool>(
         valueListenable: _navCompact,
-        builder: (context, compact, _) => FloatingMorphNavBar(
+        // تصغير بالـ scale: من غير إعادة تخطيط ولا قص للأسامي
+        child: FloatingMorphNavBar(
           selectedIndex: _currentIndex,
           onSelected: _selectTab,
-          compact: compact,
+          compact: false,
           items: _navItems,
+        ),
+        builder: (context, compact, bar) => AnimatedScale(
+          scale: compact ? 0.88 : 1,
+          alignment: Alignment.bottomCenter,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          child: bar,
         ),
       ),
     );

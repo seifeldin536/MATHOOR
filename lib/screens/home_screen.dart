@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/expressive_widgets.dart';
 import '../widgets/prayer_countdown_card.dart';
 import 'prayer_times_screen.dart';
+import 'qibla_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -130,6 +131,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                 },
+              ),
+              const SizedBox(height: 14),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.explore_rounded),
+                  title: const Text('القبلة والبوصلة'),
+                  subtitle: Text(state.selectedCity.name),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => QiblaScreen(appState: state),
+                      ),
+                    );
+                  },
+                ),
               ),
               const SizedBox(height: 14),
               // Continue reading Quran card with expressive shape & press feedback

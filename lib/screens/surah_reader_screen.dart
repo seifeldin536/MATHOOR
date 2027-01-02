@@ -1,10 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
 import '../services/app_state.dart';
 import '../services/quran_service.dart';
+import '../services/tafsir_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/expressive_widgets.dart';
 
@@ -27,12 +29,32 @@ class SurahReaderScreen extends StatefulWidget {
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
   final ScrollController _scrollController = ScrollController();
   final List<TapGestureRecognizer> _recognizers = [];
+  late final PageController _pageController;
+  bool _flip = true;
+
+  Future<void> _loadMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) {
+      setState(() => _flip = prefs.getBool('mushaf_flip') ?? true);
+    }
+  }
+
+  Future<void> _toggleMode() async {
+    setState(() => _flip = !_flip);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('mushaf_flip', _flip);
+  }
   late final List<({int page, int juz, List<Ayah> ayahs})> _mushafPages;
 
   @override
   void initState() {
     super.initState();
     _mushafPages = _groupAyahsByPage(widget.surah.ayahs);
+    final first = _mushafPages.indexWhere(
+      (p) => p.ayahs.any((a) => a.numberInSurah == widget.initialAyah),
+    );
+    _pageController = PageController(initialPage: first < 0 ? 0 : first);
+    _loadMode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.appState.saveBookmark(
         surahNumber: widget.surah.number,
@@ -73,6 +95,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   void dispose() {
     _clearRecognizers();
     _scrollController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -175,6 +198,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   },
                 ),
                 ListTile(
+                  leading: const Icon(Icons.menu_book_rounded),
+                  title: const Text('تفسير الآية'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    showTafsir(this.context, widget.surah, ayah.numberInSurah);
+                  },
+                ),
+                ListTile(
                   leading: const Icon(Icons.copy_rounded),
                   title: const Text('نسخ نص الآية'),
                   shape: RoundedRectangleBorder(
@@ -249,6 +280,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             context,
             fontSize: fontSize,
             height: 2.15,
+            fontWeight: FontWeight.w700,
             backgroundColor: isMarked
                 ? scheme.primaryContainer.withValues(alpha: 0.72)
                 : null,
@@ -298,70 +330,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         final fontSize = widget.appState.quranFontSize;
         final bookmark = widget.appState.lastRead;
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.surah.name),
-                Text(
-                  '${widget.surah.revelationLabel} • ${widget.surah.numberOfAyahs} آية • الجزء ${widget.surah.juz}',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              IconButton(
-                tooltip: 'حجم الخط',
-                onPressed: _showFontSheet,
-                icon: const Icon(Icons.text_fields_rounded),
-              ),
-              const SizedBox(width: 4),
-            ],
-          ),
-          body: ListView(
-            controller: _scrollController,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  'اضغط على أي آية داخل السطر لحفظ علامة القراءة أو نسخها',
-                  textAlign: TextAlign.center,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              // Render each physical Mushaf page with continuous justified flowing lines
-              ...List.generate(_mushafPages.length, (pageIndex) {
+        Widget buildPage(int pageIndex) {
                 final pageData = _mushafPages[pageIndex];
                 final isFirstPage = pageIndex == 0;
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: mushafPageColor,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: scheme.primary.withValues(alpha: 0.35),
-                        width: 1.4,
-                      ),
-                    ),
-                    padding: const EdgeInsets.all(6),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: scheme.primary.withValues(alpha: 0.18),
-                          width: 1.0,
-                        ),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                      child: Column(
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           // Page top metadata header (just like a real Mushaf)
@@ -451,6 +429,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                                   context,
                                   fontSize: fontSize.clamp(22, 30),
                                   height: 1.65,
+                                  fontWeight: FontWeight.w700,
                                   color: scheme.primary,
                                 ),
                               ),
@@ -488,11 +467,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                );
-              }),
-              // Next / Previous Surah expressive controls
+                if (pageIndex == _mushafPages.length - 1) ...[
+                  const SizedBox(height: 16),
               const SizedBox(height: 4),
               Row(
                 children: [
@@ -524,7 +500,89 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     ),
                 ],
               ),
+                ],
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.surah.name),
+                Text(
+                  '${widget.surah.revelationLabel} • ${widget.surah.numberOfAyahs} آية • الجزء ${widget.surah.juz}',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              IconButton(
+                tooltip: _flip ? 'عرض بالسكرول' : 'عرض بالتقليب',
+                onPressed: _toggleMode,
+                icon: Icon(
+                  _flip ? Icons.swap_vert_rounded : Icons.auto_stories_rounded,
+                ),
+              ),
+              IconButton(
+                tooltip: 'حجم الخط',
+                onPressed: _showFontSheet,
+                icon: const Icon(Icons.text_fields_rounded),
+              ),
+              const SizedBox(width: 4),
             ],
+          ),
+          body: Directionality(
+            textDirection: TextDirection.rtl,
+            child: _flip
+                ? PageView.builder(
+                    controller: _pageController,
+                    itemCount: _mushafPages.length,
+                    itemBuilder: (context, i) => AnimatedBuilder(
+                      animation: _pageController,
+                      child: ColoredBox(
+                        color: mushafPageColor,
+                        child: SingleChildScrollView(
+                          child: buildPage(i),
+                        ),
+                      ),
+                      builder: (context, child) {
+                        final ready = _pageController.position.haveDimensions;
+                        final current = ready
+                            ? _pageController.page!
+                            : _pageController.initialPage.toDouble();
+                        final pos = (current - i).clamp(-1.0, 1.0);
+                        return Transform(
+                          alignment: pos > 0
+                              ? Alignment.centerLeft
+                              : Alignment.centerRight,
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, 0.001)
+                            ..rotateY(-pos * 1.2),
+                          child: DecoratedBox(
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(
+                                alpha: pos.abs() * 0.35,
+                              ),
+                            ),
+                            child: child,
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                : ListView(
+                    controller: _scrollController,
+                    children: [
+                      for (var i = 0; i < _mushafPages.length; i++)
+                        ColoredBox(color: mushafPageColor, child: buildPage(i)),
+                    ],
+                  ),
           ),
         );
       },

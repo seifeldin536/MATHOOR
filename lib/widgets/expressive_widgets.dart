@@ -281,7 +281,7 @@ class FloatingMorphNavBar extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(compact ? 28 : 36),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 280),
                 curve: Curves.easeOutCubic,
@@ -293,7 +293,7 @@ class FloatingMorphNavBar extends StatelessWidget {
                   color: (isDark
                           ? scheme.surfaceContainerHigh
                           : scheme.surfaceContainerHighest)
-                      .withValues(alpha: 0.62),
+                      .withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(compact ? 28 : 36),
                   border: Border.all(
                     color: scheme.outlineVariant.withValues(alpha: 0.45),
