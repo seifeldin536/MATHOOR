@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/cities_data.dart';
 import '../models/models.dart';
 import '../services/app_state.dart';
@@ -113,11 +115,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         );
 
         return Scaffold(
+          extendBodyBehindAppBar: true,
           appBar: AppBar(
             title: const Text('مواقيت الصلاة'),
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const GlassBackground(),
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          body: Builder(
+            builder: (context) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 8,
+              16,
+              32,
+            ),
             children: [
               Card(
                 color: scheme.primaryContainer,
@@ -218,6 +230,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 ),
               ),
             ],
+          ),
           ),
         );
       },

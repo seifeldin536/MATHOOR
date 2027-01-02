@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/cities_data.dart';
 import '../models/models.dart';
 import '../services/adhan_notifications.dart';
@@ -97,9 +99,21 @@ class SettingsScreen extends StatelessWidget {
       listenable: appState,
       builder: (context, _) {
         return Scaffold(
-          appBar: AppBar(title: const Text('الإعدادات')),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            title: const Text('الإعدادات'),
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const GlassBackground(),
+          ),
+          body: Builder(
+            builder: (context) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 8,
+              16,
+              32,
+            ),
             children: [
               Card(
                 child: SwitchListTile(
@@ -288,7 +302,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Center(
                 child: Text(
-                  'مأثور (MATHOOR) • الإصدار 1.0.0\nمبني بتصميم Material You 3',
+                  'مأثور (MATHOOR) • الإصدار 1.1.0\nمبني بتصميم Material You 3\nتطوير: سيف الدين إسماعيل',
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -296,6 +310,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         );
       },

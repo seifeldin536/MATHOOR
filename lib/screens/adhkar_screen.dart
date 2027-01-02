@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/adhkar_data.dart';
 import '../models/models.dart';
 import '../services/app_state.dart';
@@ -19,7 +21,7 @@ class AdhkarScreen extends StatelessWidget {
 
     return CustomScrollView(
       slivers: [
-        const SliverAppBar.medium(
+        const GlassSliverAppBar(
           title: Text('الأذكار اليومية'),
         ),
         SliverPadding(
@@ -173,8 +175,12 @@ class AdhkarDetailScreen extends StatelessWidget {
         final total = category.items.length;
 
         return Scaffold(
+          extendBodyBehindAppBar: true,
           appBar: AppBar(
             title: Text(category.title),
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const GlassBackground(),
             actions: [
               IconButton(
                 tooltip: 'إعادة العداد',
@@ -199,8 +205,14 @@ class AdhkarDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-          body: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
+          body: Builder(
+            builder: (context) => ListView.separated(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 16,
+              16,
+              36,
+            ),
             itemCount: category.items.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
@@ -219,6 +231,7 @@ class AdhkarDetailScreen extends StatelessWidget {
                 },
               );
             },
+          ),
           ),
         );
       },

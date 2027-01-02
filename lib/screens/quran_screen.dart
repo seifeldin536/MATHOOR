@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../models/models.dart';
 import '../services/app_state.dart';
 import '../services/quran_service.dart';
@@ -91,7 +93,7 @@ class _QuranScreenState extends State<QuranScreen> {
 
         return CustomScrollView(
           slivers: [
-            SliverAppBar.medium(
+            GlassSliverAppBar(
               title: const Text('القرآن الكريم'),
               actions: [
                 Padding(

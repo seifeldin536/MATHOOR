@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/adhkar_data.dart';
 import '../data/duas_data.dart';
 import '../services/app_state.dart';
@@ -10,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/expressive_widgets.dart';
 import '../widgets/prayer_countdown_card.dart';
 import 'prayer_times_screen.dart';
+import 'qibla_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,22 +32,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
   String _greeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) return 'صباح الخير والبركة';
@@ -58,11 +45,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final textTheme = Theme.of(context).textTheme;
     final state = widget.appState;
 
-    final schedule = PrayerService.calculate(
-      city: state.selectedCity,
-      method: state.calcMethod,
-    );
-
     final dailyDua = kDuasList[DateTime.now().day % kDuasList.length];
     final morningCat = kDhikrCategories.first;
     final morningDone = state.completedCountForCategory(morningCat);
@@ -72,8 +54,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return CustomScrollView(
       slivers: [
-        SliverAppBar.large(
+        GlassSliverAppBar(
+          expandedHeight: 104,
           title: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -121,8 +105,13 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
           sliver: SliverList.list(
             children: [
-              PrayerCountdownCard(
-                schedule: schedule,
+              _EverySecond(
+                builder: () => RepaintBoundary(
+                  child: PrayerCountdownCard(
+                schedule: PrayerService.calculate(
+                  city: state.selectedCity,
+                  method: state.calcMethod,
+                ),
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -130,6 +119,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                 },
+              ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.explore_rounded),
+                  title: const Text('القبلة والبوصلة'),
+                  subtitle: Text(state.selectedCity.name),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => QiblaScreen(appState: state),
+                      ),
+                    );
+                  },
+                ),
               ),
               const SizedBox(height: 14),
               // Continue reading Quran card with expressive shape & press feedback
@@ -379,4 +385,33 @@ class _QuickTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// بيعيد بناء الجزء اللي جواه بس كل ثانية.
+class _EverySecond extends StatefulWidget {
+  const _EverySecond({required this.builder});
+
+  final Widget Function() builder;
+
+  @override
+  State<_EverySecond> createState() => _EverySecondState();
+}
+
+class _EverySecondState extends State<_EverySecond> {
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder();
 }

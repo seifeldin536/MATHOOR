@@ -49,14 +49,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('مأثور'), findsWidgets);
-    expect(find.text('الرئيسية'), findsOneWidget);
-    expect(find.text('القرآن'), findsOneWidget);
-    expect(find.text('الأذكار'), findsOneWidget);
-    expect(find.text('الأدعية'), findsOneWidget);
-    expect(find.text('المسبحة'), findsOneWidget);
+    expect(find.byTooltip('الرئيسية'), findsOneWidget);
+    expect(find.byTooltip('القرآن'), findsOneWidget);
+    expect(find.byTooltip('الأذكار'), findsOneWidget);
+    expect(find.byTooltip('الأدعية'), findsOneWidget);
+    expect(find.byTooltip('المسبحة'), findsOneWidget);
 
     // Switch to Tasbih tab and tap counter
-    await tester.tap(find.text('المسبحة'));
+    await tester.tap(find.byTooltip('المسبحة'));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('المسبحة الإلكترونية'), findsOneWidget);
