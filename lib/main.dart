@@ -10,9 +10,9 @@ import 'screens/surah_reader_screen.dart';
 import 'screens/tasbih_screen.dart';
 import 'services/adhan_notifications.dart';
 import 'services/app_state.dart';
+import 'widgets/glass_nav_bar.dart';
 import 'services/quran_service.dart';
 import 'theme/app_theme.dart';
-import 'widgets/expressive_widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -159,19 +159,12 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: ValueListenableBuilder<bool>(
         valueListenable: _navCompact,
-        // تصغير بالـ scale: من غير إعادة تخطيط ولا قص للأسامي
-        child: FloatingMorphNavBar(
+        builder: (context, compact, _) => GlassNavBar(
+          items: _navItems,
           selectedIndex: _currentIndex,
           onSelected: _selectTab,
-          compact: false,
-          items: _navItems,
-        ),
-        builder: (context, compact, bar) => AnimatedScale(
-          scale: compact ? 0.88 : 1,
-          alignment: Alignment.bottomCenter,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
-          child: bar,
+          collapsed: compact,
+          onExpand: () => _navCompact.value = false,
         ),
       ),
     );

@@ -9,6 +9,7 @@ import '../services/quran_service.dart';
 import '../services/tafsir_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/expressive_widgets.dart';
+import '../widgets/frosted_fade.dart';
 
 class SurahReaderScreen extends StatefulWidget {
   const SurahReaderScreen({
@@ -507,9 +508,28 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         }
 
         return Scaffold(
+          // المحتوى بيعدي من ورا البار عشان يبان البلور
+          extendBodyBehindAppBar: true,
           appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const FrostedFade(),
+            centerTitle: true,
+            // العنوان في كبسولة عائمة
+            title: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainer.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: scheme.onSurface.withValues(alpha: 0.14),
+                  width: 0.8,
+                ),
+              ),
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(widget.surah.name),
                 Text(
@@ -519,6 +539,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   ),
                 ),
               ],
+            ),
             ),
             actions: [
               IconButton(
@@ -547,6 +568,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       child: ColoredBox(
                         color: mushafPageColor,
                         child: SingleChildScrollView(
+                          padding: EdgeInsets.only(
+                            top: MediaQuery.paddingOf(context).top,
+                          ),
                           child: buildPage(i),
                         ),
                       ),
