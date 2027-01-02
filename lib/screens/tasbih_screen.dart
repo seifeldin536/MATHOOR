@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/cities_data.dart';
 import '../services/app_state.dart';
 import '../theme/app_theme.dart';
@@ -90,8 +92,12 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final progress = target <= 0 ? 1.0 : (count / target).clamp(0.0, 1.0);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('المسبحة الإلكترونية'),
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const GlassBackground(),
         actions: [
           IconButton(
             tooltip: 'تصفير العداد الحالي',

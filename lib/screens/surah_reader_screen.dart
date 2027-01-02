@@ -9,7 +9,7 @@ import '../services/quran_service.dart';
 import '../services/tafsir_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/expressive_widgets.dart';
-import '../widgets/frosted_fade.dart';
+import '../widgets/glass_app_bar.dart';
 
 class SurahReaderScreen extends StatefulWidget {
   const SurahReaderScreen({
@@ -515,7 +515,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
-            flexibleSpace: const FrostedFade(),
+            flexibleSpace: const GlassBackground(),
             centerTitle: true,
             // العنوان في كبسولة عائمة
             title: Container(

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/adhkar_data.dart';
 import '../data/duas_data.dart';
 import '../services/app_state.dart';
@@ -73,7 +75,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return CustomScrollView(
       slivers: [
-        SliverAppBar.large(
+        GlassSliverAppBar(
+          expandedHeight: 132,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -155,7 +155,7 @@ class _NavItem extends StatelessWidget {
                 const SizedBox(height: 3),
                 AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 200),
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
                     fontSize: 10.5,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -201,7 +201,7 @@ class _CompactItem extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   color: foreground,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,

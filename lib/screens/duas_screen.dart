@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../data/duas_data.dart';
 import '../models/models.dart';
 import '../services/app_state.dart';
@@ -48,7 +50,7 @@ class _DuasScreenState extends State<DuasScreen> {
 
     return CustomScrollView(
       slivers: [
-        const SliverAppBar.medium(
+        const GlassSliverAppBar(
           title: Text('الأدعية المأثورة'),
         ),
         SliverPadding(

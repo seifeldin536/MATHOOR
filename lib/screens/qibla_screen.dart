@@ -4,6 +4,8 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glass_app_bar.dart';
+
 import '../services/app_state.dart';
 
 class QiblaScreen extends StatefulWidget {
@@ -37,7 +39,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('القبلة والبوصلة')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: const Text('القبلة والبوصلة'),
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            flexibleSpace: const GlassBackground(),
+      ),
       body: StreamBuilder<dynamic>(
         stream: _stream,
         builder: (context, snapshot) {
@@ -60,7 +68,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
             message = diff > 0 ? 'لف ناحية اليمين' : 'لف ناحية الشمال';
           }
 
-          return Center(
+          return SafeArea(
+            child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -101,6 +110,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 ],
               ),
             ),
+          ),
           );
         },
       ),
